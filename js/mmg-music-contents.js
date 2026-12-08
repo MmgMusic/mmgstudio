@@ -83,6 +83,7 @@ const SECTION_ALIASES = {
 function getEffectiveNavSection(sectionId) {
     let effective = SECTION_ALIASES[sectionId] || sectionId;
     if (sectionId === 'contents-section' || sectionId === 'media-details-section') effective = 'contents-albums-section';
+    if (sectionId === 'search-results-section') effective = 'search-section';
     return effective;
 }
 
@@ -196,6 +197,7 @@ const SIDEBAR_ICON_MAP = {
     'home': 'house',
     'library': 'library',
     'shop': 'shopping-bag',
+    'search': 'search-plus',
     'albums': 'disc-album',
     'albumsBeats': 'disc-album',
     'videos': 'tv',
@@ -1354,6 +1356,19 @@ function playAudio(audioElement, force = false) {
 function updateSlidingIndicator(tabsContainer) {
     if (!tabsContainer || !tabsContainer.classList.contains('sliding-tabs')) return;
 
+    if (tabsContainer.id === 'mobile-profile-switch' && tabsContainer.classList.contains('both-active')) {
+        const musicBtn = document.getElementById('switch-music');
+        const beatsBtn = document.getElementById('switch-beats');
+        if (musicBtn && beatsBtn) {
+            const containerRect = tabsContainer.getBoundingClientRect();
+            const leftRect = musicBtn.getBoundingClientRect();
+            const rightRect = beatsBtn.getBoundingClientRect();
+            tabsContainer.style.setProperty('--indicator-left', `${leftRect.left - containerRect.left}px`);
+            tabsContainer.style.setProperty('--indicator-width', `${Math.max(0, rightRect.right - leftRect.left)}px`);
+            return;
+        }
+    }
+
     const activeButton = tabsContainer.querySelector('.active');
     if (!activeButton) {
         // S'il n'y a pas de bouton actif, on cache l'indicateur
@@ -1421,7 +1436,7 @@ async function applyLanguage(lang) {
     // 4. Re-rendre les composants dynamiques visibles si nÃ©cessaire
     const visibleSection = document.querySelector('.page-section:not(.hidden)');
     const visibleSectionId = visibleSection ? visibleSection.id : null;
-    const sectionsNeedingFullRerender = ['home-dashboard-section', 'shop-section', 'media-details-section', 'search-results-section', 'contents-section', 'upcoming-release-section'];
+    const sectionsNeedingFullRerender = ['home-dashboard-section', 'shop-section', 'media-details-section', 'search-section', 'search-results-section', 'contents-section', 'upcoming-release-section'];
 
     if (visibleSectionId && sectionsNeedingFullRerender.includes(visibleSectionId)) {
         handleMenuNavigation(visibleSectionId, false);
@@ -1705,8 +1720,6 @@ function renderCards(containerId, cardsData, cardType = 'generic', animate = tru
         }
 
         if (isListView && cardType === 'title') {
-            const mobileTag = item.tags?.[0];
-            const mobileTagHtml = mobileTag ? `<button type="button" class="mobile-track-tag" data-action="filter-tag" data-tag="${String(mobileTag).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}" title="${getTranslation('filterByTag') || 'Filter by tag'}: ${String(mobileTag).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}">${mobileTag}</button>` : '';
             const relatedItems = (type) => {
                 const linked = (item.associatedVideos || [])
                     .map(id => findItemById(id))
@@ -1748,7 +1761,6 @@ function renderCards(containerId, cardsData, cardType = 'generic', animate = tru
                         <span class="text-xs opacity-60"><span class="track-number-mobile">#${index + 1}</span><span class="mobile-track-separator">•</span> ${artistName}</span>
                     </div>
                 </div>
-                ${mobileTagHtml}
                 <div class="associated-media-cell" data-media-kind="clip">${mediaButtons(clips, 'videoClip')}</div>
                 <div class="associated-media-cell" data-media-kind="making-of">${mediaButtons(makingOfs, 'videoMakingOf')}</div>
                 <div class="tags-column text-sub-text-color text-xs items-center min-w-0 list-view-tags-col" style="display:flex;align-items:center;justify-content:flex-start;overflow:hidden;white-space:nowrap;">
@@ -1868,7 +1880,7 @@ function renderCards(containerId, cardsData, cardType = 'generic', animate = tru
                         <p class="card__title" title="${translatedTitle.replace(/"/g, '&quot;')}"><span>${translatedTitle}</span></p>
                         ${gridTrackMediaHtml ? '' : (tagsSubtitle || `<p class="card__description">${description}</p>`)}
                     </div>
-                    ${gridTrackMediaHtml || missingTrackMediaHtml}
+                    ${gridTrackMediaHtml ? `<div class="grid-track-media-footer"><div class="grid-track-media-list">${gridTrackMediaHtml}</div>${!isLocked && isActionable ? `<button type="button" class="card-menu-btn clickable-icon grid-track-media-menu-btn" data-item-id="${itemId}" title="${getTranslation('moreActions')}">${ellipsisIcon}</button>` : ''}</div>` : missingTrackMediaHtml}
                 </div>`;
         }
 
@@ -1938,7 +1950,7 @@ function renderCards(containerId, cardsData, cardType = 'generic', animate = tru
             } else if (filterAction) {
                 e.stopPropagation();
                 const tag = filterAction.dataset.tag.toLowerCase();
-                UI.searchInput.value = '';
+                if (UI.searchInput) UI.searchInput.value = '';
                 document.querySelectorAll('#tags-filter-list input').forEach(cb => cb.checked = false);
                 const tagCheckbox = document.querySelector(`#tags-filter-list input[value="${tag}"]`);
                 if (tagCheckbox) tagCheckbox.checked = true;
@@ -2169,18 +2181,18 @@ function renderMusicTitleDetails(item, shouldPlay = false, isAutoTransition = fa
         ? (item.youtube_id ? [['youtube', item.youtube_id]] : [])
         : Object.entries(item.streaming || {});
     streamingEntries.forEach(([platform, id]) => {
-            const config = PLATFORM_CONFIG[platform];
-            if (config && id) {
-                const a = document.createElement('a');
-                a.href = id.startsWith('http') ? id : config.base_url + id;
-                a.target = '_blank';
-                a.className = 'streaming-link';
-                a.dataset.platform = platform;
-                a.style.setProperty('--platform-color', config.color);
-                a.title = `Écouter sur ${platform.charAt(0).toUpperCase() + platform.slice(1)}`;
-                a.innerHTML = config.svg;
-                streamingRow?.appendChild(a);
-            }
+        const config = PLATFORM_CONFIG[platform];
+        if (config && id) {
+            const a = document.createElement('a');
+            a.href = id.startsWith('http') ? id : config.base_url + id;
+            a.target = '_blank';
+            a.className = 'streaming-link';
+            a.dataset.platform = platform;
+            a.style.setProperty('--platform-color', config.color);
+            a.title = `Écouter sur ${platform.charAt(0).toUpperCase() + platform.slice(1)}`;
+            a.innerHTML = config.svg;
+            streamingRow?.appendChild(a);
+        }
     });
     streamingRow?.appendChild(document.getElementById('details-share-btn'));
 
@@ -2570,7 +2582,12 @@ function showSection(sectionId, updateHistory = true, previousContext = null) {
     const sectionsContainer = document.querySelector('.content-section-board');
     const currentSection = sectionsContainer.querySelector('.page-section:not(.hidden)');
     const nextSection = document.getElementById(sectionId);
+    const profileSwitch = document.getElementById('mobile-profile-switch');
     const finderTab = document.getElementById('switch-finder');
+    const isCommonSection = ['shop-section', 'library-section', 'search-section', 'search-results-section'].includes(sectionId);
+    if (profileSwitch) {
+        profileSwitch.classList.toggle('both-active', isCommonSection);
+    }
     if (finderTab) {
         const profileTabs = document.querySelectorAll('#mobile-profile-switch .profile-switch-btn[data-project]');
         if (sectionId === 'finder-section') {
@@ -2581,7 +2598,9 @@ function showSection(sectionId, updateHistory = true, previousContext = null) {
             finderTab.classList.remove('active');
             profileTabs.forEach(tab => tab.classList.toggle('active', tab.dataset.project === activeProfile));
         }
-        requestAnimationFrame(() => updateSlidingIndicator(document.getElementById('mobile-profile-switch')));
+    }
+    if (profileSwitch) {
+        requestAnimationFrame(() => updateSlidingIndicator(profileSwitch));
     }
 
     if (!nextSection || (currentSection && currentSection.id === sectionId)) {
@@ -2659,12 +2678,13 @@ function showSection(sectionId, updateHistory = true, previousContext = null) {
             if (anims) anims.forEach(a => { if (a.beginElement) a.beginElement(); });
         }
     });
+    if (typeof window.syncEmptyCharacters === 'function') window.syncEmptyCharacters();
 }
 
 
 
 function updateVisibleCards(customTitle = null, animate = true, forcedTag = null) {
-    const query = UI.searchInput.value.toLowerCase().trim();
+    const query = UI.searchInput ? UI.searchInput.value.toLowerCase().trim() : '';
     let checkedTags = Array.from(document.querySelectorAll('#tags-filter-list input:checked')).map(cb => cb.value);
 
     if (forcedTag && !checkedTags.includes(forcedTag)) {
@@ -2757,6 +2777,578 @@ function setupTagFilters() {
         tagDiv.className = 'tag-filter-item';
         tagDiv.innerHTML = `<input type="checkbox" id="${tagId}" value="${tag.toLowerCase()}"><label for="${tagId}">${tag}</label>`;
         container.appendChild(tagDiv);
+    });
+}
+
+// =========================================================
+// DEDICATED SEARCH PAGE (Search bar + Advanced filters)
+// =========================================================
+const searchPageState = {
+    query: '',
+    type: [],
+    genre: [],
+    year: [],
+    mood: [],
+    usage: [],
+    initialized: false
+};
+
+const SEARCH_GENRE_ALIASES = {
+    'pop': ['pop'],
+    'jazz': ['jazz'],
+    'electronic': ['electronic', 'frutiger aero'],
+    'drum & bass': ['drum & bass', 'dnb'],
+    'latin': ['latin'],
+    'orchestral': ['orchestral', 'movie'],
+    'chiptune': ['chiptune', 'retro'],
+    'trap': ['trap', 'zaytoven', 'rap', 'drill'],
+    'waltz': ['waltz'],
+    'frutiger aero': ['frutiger aero']
+};
+
+function getSearchItemTags(item) {
+    const tags = new Set((item?.tags || []).map(t => String(t).toLowerCase()));
+    if (item?.type === 'album' && item.profile && typeof siteData !== 'undefined') {
+        const tracks = Object.values(siteData.contentData?.[item.profile]?.titles || {});
+        tracks.forEach(tr => {
+            if (tr.albumId === item.id && Array.isArray(tr.tags)) {
+                tr.tags.forEach(t => tags.add(String(t).toLowerCase()));
+            }
+        });
+    }
+    return Array.from(tags);
+}
+
+function getSearchItemYears(item) {
+    const years = new Set();
+    if (item?.year) years.add(String(item.year));
+    if (item?.type === 'album' && item.profile && typeof siteData !== 'undefined') {
+        Object.values(siteData.contentData?.[item.profile]?.titles || {}).forEach(tr => {
+            if (tr.albumId === item.id && tr.year) years.add(String(tr.year));
+        });
+    } else if ((item?.type === 'video' || item?.type === 'bonus') && !years.size) {
+        const linkedId = item.associatedTrackId || item.trackId || item.parentTrackId;
+        const linked = linkedId ? findItemById(linkedId) : null;
+        if (linked?.year) years.add(String(linked.year));
+        else if (item.albumId && item.profile && typeof siteData !== 'undefined') {
+            Object.values(siteData.contentData?.[item.profile]?.titles || {}).forEach(tr => {
+                if (tr.albumId === item.albumId && tr.year) years.add(String(tr.year));
+            });
+        }
+    }
+    return Array.from(years);
+}
+
+function getSearchItemMoods(item) {
+    const tags = getSearchItemTags(item);
+    const moods = window.MMGFinderTaxonomy?.fromTags ? window.MMGFinderTaxonomy.fromTags(tags, 'moods') : [];
+    const title = String(item?.title || '').toLowerCase();
+    if (!moods.length) {
+        if (/night|dark|spooky|midnight|cave/.test(title)) moods.push('dark');
+        else if (/racer|racing|kart|battle|808|drill/.test(title)) moods.push('energetic');
+        else if (/retro|old|blue|jade/.test(title)) moods.push('nostalgic');
+        else moods.push('chill');
+    }
+    return moods;
+}
+
+function matchesSearchUsage(item, usage) {
+    if (!usage) return true;
+    const tags = getSearchItemTags(item);
+    if (usage === 'vocal_rap') {
+        if (item.profile === 'mmg-beats') return true;
+        return tags.some(t => ['trap', 'zaytoven', 'rap', 'drill', 'boom bap', 'pop', 'electronic', 'drum & bass'].includes(t));
+    }
+    if (usage === 'listen') {
+        if (item.profile === 'mmg-music') return true;
+        return tags.some(t => ['chill', 'ambient', 'lo-fi', 'lofi', 'jazz', 'frutiger aero', 'orchestral', 'waltz'].includes(t));
+    }
+    return true;
+}
+
+function renderSearchFilterChips() {
+    const typeContainer = document.getElementById('search-filter-type-chips');
+    const genreContainer = document.getElementById('search-filter-genre-chips');
+    const yearContainer = document.getElementById('search-filter-year-chips');
+    const moodContainer = document.getElementById('search-filter-mood-chips');
+    const usageContainer = document.getElementById('search-filter-usage-chips');
+    if (!typeContainer || !genreContainer || !yearContainer || !moodContainer || !usageContainer) return;
+
+    const renderGroup = (container, group, options) => {
+        const active = searchPageState[group] || [];
+        const sorted = [...options].sort((a, b) => Number(active.includes(b.value)) - Number(active.includes(a.value)));
+        container.innerHTML = sorted.map(opt => {
+            const isActive = active.includes(opt.value);
+            return `<button type="button" class="search-chip${isActive ? ' active' : ''}" data-filter-group="${group}" data-filter-value="${opt.value}" aria-pressed="${isActive}">${opt.label}</button>`;
+        }).join('');
+    };
+
+    renderGroup(typeContainer, 'type', [
+        { value: 'title', label: getTranslation('searchTypeTracks') },
+        { value: 'album', label: getTranslation('searchTypeAlbums') },
+        { value: 'video', label: getTranslation('searchTypeVideos') }
+    ]);
+
+    renderGroup(genreContainer, 'genre', [
+        { value: 'pop', label: 'Pop' },
+        { value: 'jazz', label: 'Jazz' },
+        { value: 'electronic', label: 'Electronic' },
+        { value: 'drum & bass', label: 'Drum & Bass' },
+        { value: 'latin', label: 'Latin' },
+        { value: 'orchestral', label: 'Orchestral' },
+        { value: 'chiptune', label: 'Chiptune' },
+        { value: 'trap', label: 'Trap / Rap' },
+        { value: 'waltz', label: 'Waltz' },
+        { value: 'frutiger aero', label: 'Frutiger Aero' }
+    ]);
+
+    const yearsSet = new Set();
+    Object.values(allSearchableItems || {}).forEach(item => {
+        if (item?.year) yearsSet.add(String(item.year));
+    });
+    const years = Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
+    renderGroup(yearContainer, 'year', years.map(yr => ({ value: yr, label: yr })));
+
+    renderGroup(moodContainer, 'mood', [
+        { value: 'chill', label: getTranslation('finderMoodChill') },
+        { value: 'energetic', label: getTranslation('finderMoodEnergetic') },
+        { value: 'dark', label: getTranslation('finderMoodDark') },
+        { value: 'nostalgic', label: getTranslation('finderMoodNostalgic') },
+        { value: 'bright', label: getTranslation('finderMoodBright') },
+        { value: 'epic', label: getTranslation('finderMoodEpic') }
+    ]);
+
+    renderGroup(usageContainer, 'usage', [
+        { value: 'listen', label: getTranslation('searchUsageListen') },
+        { value: 'vocal_rap', label: getTranslation('searchUsageVocalRap') }
+    ]);
+
+    requestAnimationFrame(updateSearchFilterRailsOverflow);
+}
+
+function updateSearchFilterRailsOverflow() {
+    document.querySelectorAll('#search-filters-overlay .search-filter-chips').forEach(rail => {
+        const hasRight = rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 4;
+        const hasLeft = rail.scrollLeft > 4;
+        rail.classList.toggle('has-overflow-right', hasRight);
+        rail.classList.toggle('has-overflow-left', hasLeft);
+        const group = rail.closest('.search-filter-group');
+        if (group) {
+            group.querySelector('.search-rail-arrow.prev')?.classList.toggle('hidden', !hasLeft);
+            group.querySelector('.search-rail-arrow.next')?.classList.toggle('hidden', !hasRight);
+        }
+    });
+}
+
+function applySearchPageFilters() {
+    const resultsContainer = document.getElementById('search-page-results');
+    const statusRow = document.getElementById('search-page-status-row');
+    const emptyPrompt = document.getElementById('search-page-empty-prompt');
+    const countEl = document.getElementById('search-page-count');
+    const badgeEl = document.getElementById('search-filters-badge');
+    const toggleBtn = document.getElementById('search-filters-toggle');
+    const tagsCountEl = document.getElementById('search-page-tags-count');
+    const resetBtn = document.getElementById('search-filters-reset');
+    const overlayResetBtn = document.getElementById('search-overlay-reset');
+    const doneBtn = document.getElementById('search-filters-done-btn');
+    const clearBtn = document.getElementById('search-page-clear');
+    if (!resultsContainer) return;
+
+    const query = searchPageState.query.trim().toLowerCase();
+    const checkedTags = Array.from(document.querySelectorAll('#tags-filter-list input:checked')).map(cb => cb.value);
+    const activeFilterCount = searchPageState.type.length
+        + searchPageState.genre.length
+        + searchPageState.year.length
+        + searchPageState.mood.length
+        + searchPageState.usage.length;
+
+    if (badgeEl) {
+        badgeEl.textContent = String(activeFilterCount);
+        badgeEl.classList.toggle('hidden', activeFilterCount === 0);
+    }
+    if (toggleBtn) {
+        toggleBtn.classList.toggle('has-filters', activeFilterCount > 0);
+    }
+    if (tagsCountEl) {
+        tagsCountEl.textContent = String(checkedTags.length);
+        tagsCountEl.classList.toggle('hidden', checkedTags.length === 0);
+    }
+    const hasSearch = Boolean(query) || activeFilterCount > 0 || checkedTags.length > 0;
+    if (resetBtn) {
+        resetBtn.classList.toggle('hidden', !hasSearch);
+    }
+    if (overlayResetBtn) {
+        overlayResetBtn.classList.toggle('hidden', activeFilterCount === 0);
+    }
+    if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !query);
+    }
+
+    if (emptyPrompt) emptyPrompt.classList.toggle('hidden', hasSearch);
+    if (statusRow) statusRow.classList.toggle('hidden', !hasSearch);
+    resultsContainer.classList.toggle('hidden', !hasSearch);
+
+    const filteredEntries = Object.entries(allSearchableItems || {}).filter(([id, item]) => {
+        if (!item) return false;
+        const isLocked = item.isUnlockable && !unlockedDreamSeasonTracks.includes(id);
+        if (isLocked) return false;
+        if (item.type === 'album' && item.isUnlockableAlbum) {
+            const albumTracks = Object.values(allSearchableItems).filter(t => t.albumId === id && t.isUnlockable);
+            const unlockedCount = albumTracks.filter(t => unlockedDreamSeasonTracks.includes(t.id)).length;
+            if (unlockedCount < albumTracks.length) return false;
+        }
+
+        if (searchPageState.type.length > 0) {
+            const typeMatches = searchPageState.type.some(t => t === 'video'
+                ? (item.type === 'video' || item.type === 'bonus')
+                : item.type === t);
+            if (!typeMatches) return false;
+        }
+
+        if (query) {
+            const titleMatch = (item.title || '').toLowerCase().includes(query);
+            const tagsMatch = (item.tags || []).some(t => t.toLowerCase().includes(query));
+            const profileLabel = item.profile === 'mmg-beats' ? 'mmg beats' : 'mmg music';
+            const profileMatch = profileLabel.includes(query);
+            const albumObj = item.albumId && item.profile ? siteData.contentData?.[item.profile]?.albums?.[item.albumId] : null;
+            const albumMatch = albumObj ? (albumObj.title || '').toLowerCase().includes(query) : false;
+            if (!titleMatch && !tagsMatch && !profileMatch && !albumMatch) return false;
+        }
+
+        if (checkedTags.length > 0) {
+            const itemTags = getSearchItemTags(item);
+            if (!checkedTags.every(tag => itemTags.includes(tag))) return false;
+        }
+
+        if (searchPageState.genre.length > 0) {
+            const itemTags = getSearchItemTags(item);
+            const genreMatches = searchPageState.genre.some(g => {
+                const aliases = SEARCH_GENRE_ALIASES[g] || [g];
+                return itemTags.some(tag => aliases.some(alias => tag === alias || tag.includes(alias)));
+            });
+            if (!genreMatches) return false;
+        }
+
+        if (searchPageState.year.length > 0) {
+            const itemYears = getSearchItemYears(item);
+            if (!searchPageState.year.some(y => itemYears.includes(y))) return false;
+        }
+
+        if (searchPageState.mood.length > 0) {
+            const itemMoods = getSearchItemMoods(item);
+            if (!searchPageState.mood.some(m => itemMoods.includes(m))) return false;
+        }
+
+        if (searchPageState.usage.length > 0) {
+            if (!searchPageState.usage.some(u => matchesSearchUsage(item, u))) return false;
+        }
+
+        return true;
+    });
+
+    const total = filteredEntries.length;
+    if (doneBtn) {
+        const seeKey = total === 1 ? 'searchSeeResults_one' : 'searchSeeResults_many';
+        doneBtn.textContent = getTranslation(seeKey, { count: total });
+    }
+
+    if (!hasSearch) {
+        resultsContainer.innerHTML = '';
+        if (countEl) countEl.textContent = '';
+        document.querySelector('.list-view-header[data-header-for="search-page-results"]')?.classList.add('hidden');
+        if (typeof window.syncEmptyCharacters === 'function') window.syncEmptyCharacters();
+        return;
+    }
+
+    const filteredObject = Object.fromEntries(filteredEntries);
+    if (countEl) {
+        const key = total === 1 ? 'searchResultsCount_one' : 'searchResultsCount_many';
+        countEl.textContent = getTranslation(key, { count: total });
+    }
+
+    renderCards('search-page-results', filteredObject, 'search', false);
+    if (typeof window.syncEmptyCharacters === 'function') window.syncEmptyCharacters();
+}
+
+function renderSearchPage() {
+    renderSearchFilterChips();
+    const input = document.getElementById('search-page-input');
+    if (input && input.value !== searchPageState.query) {
+        input.value = searchPageState.query;
+    }
+    applySearchPageFilters();
+}
+
+function createEmptyCharacterInstance(host) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 360 220');
+    svg.setAttribute('class', 'empty-char-svg');
+    svg.innerHTML = '<g class="ec-h"><path class="ec-p" fill="currentColor"/><g class="ec-g"><rect class="ec-l" x="142.5" y="109.5" width="12" height="12" rx="6" ry="6" fill="currentColor"/><rect class="ec-r" x="206.5" y="114.5" width="12" height="12" rx="6" ry="6" fill="currentColor"/></g></g>';
+    host.replaceChildren(svg);
+
+    const A = [[78,92],[88,88],[98,80],[108,70],[118,60],[126,52],[138,48],[152,48],[164,52],[176,58],[190,62],[204,60],[218,56],[234,56],[248,62],[260,74],[270,92],[280,112],[294,130],[276,130],[262,136],[246,144],[236,126],[226,98],[208,92],[182,102],[154,86],[130,94],[108,104],[88,108]];
+    const B = [[78,93],[96,85],[85,71],[113,68],[106,47],[129,57],[133,35],[149,57],[158,41],[174,62],[196,41],[206,61],[234,47],[228,68],[257,68],[248,84],[278,94],[272,109],[292,130],[276,130],[262,136],[246,144],[236,126],[226,98],[208,92],[182,102],[154,86],[130,94],[108,104],[88,108]];
+    const p = svg.querySelector('.ec-p');
+    const h = svg.querySelector('.ec-h');
+    const g = svg.querySelector('.ec-g');
+    const l = svg.querySelector('.ec-l');
+    const r = svg.querySelector('.ec-r');
+    const f = n => n.toFixed(2);
+
+    let stopped = false;
+    let rafId = 0;
+    const timers = new Set();
+    const wait = (fn, ms) => {
+        const id = setTimeout(() => {
+            timers.delete(id);
+            if (!stopped) fn();
+        }, ms);
+        timers.add(id);
+    };
+
+    let cM = 0, tM = 0, vM = 0, lt = performance.now(), bP = 0, blink = 0, bPhase = 'idle', bT = 0;
+    let cG = { x: 0, y: 0 }, tG = { x: 0, y: 0 }, side = 1;
+    const sides = [];
+
+    const path = (pts, top) => {
+        const n = pts.length;
+        let d = `M ${f(pts[0][0])} ${f(pts[0][1])} `;
+        for (let i = 0; i < n; i++) {
+            const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+            const t = i >= 17 ? .21 : top;
+            d += `C ${f(p1[0] + (p2[0] - p0[0]) * t)} ${f(p1[1] + (p2[1] - p0[1]) * t)}, ${f(p2[0] - (p3[0] - p1[0]) * t)} ${f(p2[1] - (p3[1] - p1[1]) * t)}, ${f(p2[0])} ${f(p2[1])} `;
+        }
+        return d + 'Z';
+    };
+    const interp = t => A.map(([ax, ay], i) => {
+        const k = t + Math.sin(t * Math.PI) * (ax / 300 - .5) * .14;
+        const [bx, by] = B[i];
+        return [ax + (bx - ax) * k, ay + (by - ay) * k];
+    });
+    const trig = (dbl = 1) => {
+        if (blink || stopped) return;
+        blink = 1; bPhase = 'closing'; bT = 0;
+        if (dbl && Math.random() < .22) wait(() => { if (!blink) { blink = 1; bPhase = 'closing'; bT = 0; } }, 270);
+    };
+    const eyes = (b, gx, gy) => {
+        const eb = b < .5 ? 2 * b * b : 1 - Math.pow(-2 * b + 2, 2) / 2;
+        const w = 12 + eb * 6, eh = Math.max(2, 12 * (1 - eb * .83)), rx = eh / 2, drop = eb * 2;
+        const set = (el, cx, cy) => {
+            el.setAttribute('x', f(cx - w / 2));
+            el.setAttribute('y', f(cy - eh / 2 + drop));
+            el.setAttribute('width', f(w));
+            el.setAttribute('height', f(eh));
+            el.setAttribute('rx', f(rx));
+            el.setAttribute('ry', f(rx));
+        };
+        set(l, 151.5, 117.5);
+        set(r, 211.5, 121.5);
+        g.setAttribute('transform', `translate(${f(gx)}, ${f(gy)})`);
+    };
+    const anim = now => {
+        if (stopped) return;
+        const dt = Math.min((now - lt) / 1e3, .05);
+        lt = now;
+        vM = (vM + (tM - cM) * 115 * dt) * Math.exp(-13.5 * dt);
+        cM += vM * dt;
+        const cm = Math.max(-.08, Math.min(1.08, cM));
+        p.setAttribute('d', path(interp(cm), Math.max(.015, .21 * (1 - Math.max(0, Math.min(1, cm))))));
+        if (blink) {
+            bT += dt;
+            if (bPhase === 'closing') {
+                if ((bP = Math.min(1, bT / .065)) >= 1) { bPhase = 'hold'; bT = 0; }
+            } else if (bPhase === 'hold') {
+                bP = 1;
+                if (bT >= .045) { bPhase = 'opening'; bT = 0; }
+            } else if ((bP = Math.max(0, 1 - bT / .11)) <= 0) {
+                bPhase = 'idle'; blink = 0;
+            }
+        }
+        const gl = 1 - Math.exp(-9 * dt);
+        cG.x += (tG.x - cG.x) * gl;
+        cG.y += (tG.y - cG.y) * gl;
+        eyes(bP, cG.x, cG.y);
+        h.setAttribute('transform', `translate(0, ${f(Math.sin(now * .0016) * 1.3)}) rotate(${f(cG.x * .18 + vM * .8)}, 180, 110)`);
+        rafId = requestAnimationFrame(anim);
+    };
+
+    p.setAttribute('d', path(A, .21));
+    (function nb() { wait(() => { trig(1); nb(); }, 1700 + Math.random() * 3200); })();
+    (function ng() {
+        wait(() => {
+            if (Math.random() < .24) tG = { x: 0, y: (Math.random() - .5) * 1.1 };
+            else {
+                const lc = sides.filter(s => s < 0).length, rc = sides.filter(s => s > 0).length;
+                side = lc > rc ? 1 : rc > lc ? -1 : Math.random() < .5 ? -1 : 1;
+                sides.push(side);
+                if (sides.length > 4) sides.shift();
+                tG = { x: side * (4.2 + Math.random() * 4.6), y: (Math.random() - .5) * 1.8 };
+            }
+            ng();
+        }, 2100 + Math.random() * 2800);
+    })();
+    (function nm() {
+        wait(() => {
+            tM = tM === 0 ? 1 : 0;
+            if (Math.random() < .55) wait(() => trig(0), 70);
+            nm();
+        }, 6200 + Math.random() * 3800);
+    })();
+    rafId = requestAnimationFrame(anim);
+
+    return () => {
+        stopped = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        timers.forEach(clearTimeout);
+        timers.clear();
+        host.replaceChildren();
+    };
+}
+
+window.syncEmptyCharacters = function () {
+    const searchSection = document.getElementById('search-section');
+    const searchPrompt = document.getElementById('search-page-empty-prompt');
+    const searchHost = searchPrompt?.querySelector('.empty-char-host');
+    const searchVisible = Boolean(searchHost && searchSection && !searchSection.classList.contains('hidden') && !searchPrompt.classList.contains('hidden'));
+
+    const libSection = document.getElementById('library-section');
+    const libEmpty = document.querySelector('#library-container .library-empty-state');
+    const libHost = libEmpty?.querySelector('.empty-char-host');
+    const libVisible = Boolean(libHost && libSection && !libSection.classList.contains('hidden'));
+
+    const activeHosts = new Set();
+    if (searchVisible) activeHosts.add(searchHost);
+    if (libVisible) activeHosts.add(libHost);
+
+    if (!window._emptyCharControllers) window._emptyCharControllers = new Map();
+    window._emptyCharControllers.forEach((stop, host) => {
+        if (!activeHosts.has(host) || !document.body.contains(host)) {
+            stop();
+            window._emptyCharControllers.delete(host);
+        }
+    });
+
+    activeHosts.forEach(host => {
+        if (!window._emptyCharControllers.has(host)) {
+            window._emptyCharControllers.set(host, createEmptyCharacterInstance(host));
+        }
+    });
+};
+
+function setupSearchPage() {
+    if (searchPageState.initialized) return;
+    const section = document.getElementById('search-section');
+    const input = document.getElementById('search-page-input');
+    const clearBtn = document.getElementById('search-page-clear');
+    const tagsBtn = document.getElementById('search-page-tags-btn');
+    const toggleBtn = document.getElementById('search-filters-toggle');
+    const filtersPanel = document.getElementById('search-advanced-filters');
+    const resetBtn = document.getElementById('search-filters-reset');
+    const overlayResetBtn = document.getElementById('search-overlay-reset');
+    const doneBtn = document.getElementById('search-filters-done-btn');
+    if (!section || !input || !filtersPanel) return;
+
+    searchPageState.initialized = true;
+
+    input.addEventListener('input', (e) => {
+        searchPageState.query = e.target.value || '';
+        applySearchPageFilters();
+    });
+
+    clearBtn?.addEventListener('click', () => {
+        searchPageState.query = '';
+        input.value = '';
+        input.focus();
+        applySearchPageFilters();
+    });
+
+    tagsBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        openOverlay(document.getElementById('tags-filter-overlay'), sounds.select, true);
+    });
+
+    toggleBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        openOverlay(document.getElementById('search-filters-overlay'), sounds.select, true);
+        requestAnimationFrame(updateSearchFilterRailsOverflow);
+    });
+
+    filtersPanel.querySelectorAll('.search-filter-chips').forEach(rail => {
+        rail.addEventListener('scroll', updateSearchFilterRailsOverflow, { passive: true });
+        rail.addEventListener('wheel', (e) => {
+            if (rail.scrollWidth <= rail.clientWidth) return;
+            if (Math.abs(e.deltaY) >= Math.abs(e.deltaX) && e.deltaY !== 0) {
+                e.preventDefault();
+                rail.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
+
+        const group = rail.closest('.search-filter-group');
+        if (group && !group.querySelector('.search-rail-wrap')) {
+            const wrap = document.createElement('div');
+            wrap.className = 'search-rail-wrap';
+            rail.parentNode.insertBefore(wrap, rail);
+
+            const prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.className = 'search-rail-arrow prev hidden';
+            prevBtn.setAttribute('aria-label', 'Scroll left');
+            prevBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+            prevBtn.addEventListener('click', () => rail.scrollBy({ left: -180, behavior: 'smooth' }));
+
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'search-rail-arrow next hidden';
+            nextBtn.setAttribute('aria-label', 'Scroll right');
+            nextBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+            nextBtn.addEventListener('click', () => rail.scrollBy({ left: 180, behavior: 'smooth' }));
+
+            wrap.appendChild(prevBtn);
+            wrap.appendChild(rail);
+            wrap.appendChild(nextBtn);
+        }
+    });
+    window.addEventListener('resize', updateSearchFilterRailsOverflow, { passive: true });
+
+    const handleSearchReset = () => {
+        playAudio(sounds.select);
+        searchPageState.query = '';
+        searchPageState.type = [];
+        searchPageState.genre = [];
+        searchPageState.year = [];
+        searchPageState.mood = [];
+        searchPageState.usage = [];
+        document.querySelectorAll('#tags-filter-list input:checked').forEach(cb => { cb.checked = false; });
+        const topTagsCount = document.getElementById('tags-filter-count');
+        if (topTagsCount) topTagsCount.classList.add('hidden');
+        const mobileTagsCount = document.getElementById('mobile-tags-filter-count');
+        if (mobileTagsCount) mobileTagsCount.classList.add('hidden');
+        input.value = '';
+        renderSearchPage();
+    };
+
+    resetBtn?.addEventListener('click', handleSearchReset);
+    overlayResetBtn?.addEventListener('click', handleSearchReset);
+    doneBtn?.addEventListener('click', () => {
+        playAudio(sounds.select);
+        const overlay = document.getElementById('search-filters-overlay');
+        if (typeof closeOverlay === 'function') closeOverlay(overlay);
+        else overlay?.classList.add('hidden');
+    });
+
+    filtersPanel.addEventListener('click', (e) => {
+        const chip = e.target.closest('.search-chip[data-filter-group]');
+        if (!chip) return;
+        playAudio(sounds.select);
+        const group = chip.dataset.filterGroup;
+        const val = chip.dataset.filterValue;
+        if (!val || !Array.isArray(searchPageState[group])) return;
+        const idx = searchPageState[group].indexOf(val);
+        if (idx > -1) searchPageState[group].splice(idx, 1);
+        else searchPageState[group].push(val);
+        renderSearchFilterChips();
+        applySearchPageFilters();
     });
 }
 
@@ -2922,11 +3514,18 @@ function renderSidebarNav(activeProfile, currentSectionId = null) {
     const contentsIsActive = effectiveSectionId === 'contents-albums-section';
     const contentsLink = `
             <button class="deck-key ${contentsIsActive ? 'active' : ''}" data-link="contents-albums-section" onclick="openContentsPage()">
-                <span class="contents-nav-logo" aria-hidden="true"></span>
-                <span class="deck-button-label" data-lang-key="collections">${getTranslation('collections')}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24" style="overflow:visible;flex-shrink:0;transition:color .2s ease" class="nav-collection-icon" aria-hidden="true"><g class="nc-c"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zM12 22V12M7.5 4.27l9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/></g><g class="nc-o"><path d="M12 22v-9M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.66 1.66 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36zM20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.64 1.64 0 0 0 1.63 0z"/></g></svg>
+                <span class="deck-button-label" data-lang-key="contents">${getTranslation('contents')}</span>
             </button>`;
 
-    navContainer.innerHTML = homeLink + contentsLink + profileLinks + shopLink + libraryLink;
+    const searchIsActive = effectiveSectionId === 'search-section';
+    const searchLink = `
+            <button class="deck-key ${searchIsActive ? 'active' : ''}" data-link="search-section">
+                ${window.useIcon(SIDEBAR_ICON_MAP.search, 24)}
+                <span class="deck-button-label" data-lang-key="search">${getTranslation('search')}</span>
+            </button>`;
+
+    navContainer.innerHTML = homeLink + contentsLink + searchLink + profileLinks + shopLink + libraryLink;
 
     const bonusPill = document.getElementById('topbar-bonus-pill');
     const bonusDock = document.getElementById('sidebar-daily-bonus-footer');
@@ -3109,44 +3708,44 @@ function renderDailyBonusProgress() {
     const sections = document.querySelectorAll('.daily-bonus-widget, .sidebar-daily-bonus-container');
     if (sections && sections.length > 0) {
         sections.forEach(section => {
-        if (dailyBonusCompleted) {
-            section.classList.add('hidden');
-            return;
-        }
-        section.classList.remove('hidden');
+            if (dailyBonusCompleted) {
+                section.classList.add('hidden');
+                return;
+            }
+            section.classList.remove('hidden');
 
-        const isSidebar = section.classList.contains('sidebar-daily-bonus-container')
-            && (window.innerWidth > 952 || section.closest('.sidebar'));
+            const isSidebar = section.classList.contains('sidebar-daily-bonus-container')
+                && (window.innerWidth > 952 || section.closest('.sidebar'));
 
-        const mobileContainerClass = isClaimed
-            ? 'daily-bonus-list-item claimed'
-            : 'daily-bonus-list-item active';
+            const mobileContainerClass = isClaimed
+                ? 'daily-bonus-list-item claimed'
+                : 'daily-bonus-list-item active';
 
-        const pcContainerClass = isClaimed
-            ? 'bonus-sidebar-card claimed'
-            : 'bonus-sidebar-card active';
+            const pcContainerClass = isClaimed
+                ? 'bonus-sidebar-card claimed'
+                : 'bonus-sidebar-card active';
 
-        const iconHtml = window.GIFT_SVG || GIFT_SVG;
-        const titleText = isClaimed
-            ? getTranslation('bonusClaimed') || 'Bonus récupéré'
-            : getTranslation('dailyBonusTitle');
-        const coinWord = loginStreak === 1
-            ? getTranslation('dailyBonusCoin')
-            : getTranslation('dailyBonusCoins');
-        const claimBtnText = getTranslation('claim') || 'Réclamer';
-        const progressPct = Math.round((streakCoins / 7) * 100);
+            const iconHtml = window.GIFT_SVG || GIFT_SVG;
+            const titleText = isClaimed
+                ? getTranslation('bonusClaimed') || 'Bonus récupéré'
+                : getTranslation('dailyBonusTitle');
+            const coinWord = loginStreak === 1
+                ? getTranslation('dailyBonusCoin')
+                : getTranslation('dailyBonusCoins');
+            const claimBtnText = getTranslation('claim') || 'Réclamer';
+            const progressPct = Math.round((streakCoins / 7) * 100);
 
-        // On rend le layout :
-        if (isSidebar && section.id !== 'daily-bonus-section') {
-            // — SIDEBAR / PC Dashboard Layout (Circular 7-segment ring around icon in Blue & Grey)
-            const subtitleText = isClaimed ? '' : `+${streakCoins} ${coinWord}`;
-            
-            // Build 7 SVG circle segments around center icon (more separated traits)
-            const ringSegmentsHtml = Array.from({length: 7}, (_, idx) => {
-                const dayNum = idx + 1;
-                const isActive = dayNum <= streakCoins;
-                const offset = -(idx * 34.11);
-                return `<circle cx="50" cy="50" r="38" 
+            // On rend le layout :
+            if (isSidebar && section.id !== 'daily-bonus-section') {
+                // — SIDEBAR / PC Dashboard Layout (Circular 7-segment ring around icon in Blue & Grey)
+                const subtitleText = isClaimed ? '' : `+${streakCoins} ${coinWord}`;
+
+                // Build 7 SVG circle segments around center icon (more separated traits)
+                const ringSegmentsHtml = Array.from({ length: 7 }, (_, idx) => {
+                    const dayNum = idx + 1;
+                    const isActive = dayNum <= streakCoins;
+                    const offset = -(idx * 34.11);
+                    return `<circle cx="50" cy="50" r="38" 
                     fill="none" 
                     stroke-width="5.5" 
                     stroke-dasharray="21.11 217.65" 
@@ -3154,9 +3753,9 @@ function renderDailyBonusProgress() {
                     stroke-linecap="round"
                     transform="rotate(-90 50 50)" 
                     class="bonus-ring-segment ${isActive ? 'active' : 'inactive'}" />`;
-            }).join('');
+                }).join('');
 
-            section.innerHTML = `
+                section.innerHTML = `
                 <div class="${pcContainerClass}" id="daily-bonus-card-${section.id}">
                     <p class="bonus-sidebar-label">${isClaimed ? (getTranslation('bonusClaimed') || 'BONUS RÉCUPÉRÉ') : 'DAILY BONUS'}</p>
                     
@@ -3176,13 +3775,13 @@ function renderDailyBonusProgress() {
                 </div>
             `;
 
-        } else if (section.id === 'daily-bonus-section') {
-            const inlineRingSegments = Array.from({ length: 7 }, (_, idx) => {
-                const dayNum = idx + 1;
-                const offset = -(idx * 34.11);
-                return `<circle cx="50" cy="50" r="38" fill="none" stroke-width="5.5" stroke-dasharray="21.11 217.65" stroke-dashoffset="${offset}" stroke-linecap="round" transform="rotate(-90 50 50)" class="bonus-ring-segment ${dayNum <= streakCoins ? 'active' : 'inactive'}" />`;
-            }).join('');
-            section.innerHTML = `
+            } else if (section.id === 'daily-bonus-section') {
+                const inlineRingSegments = Array.from({ length: 7 }, (_, idx) => {
+                    const dayNum = idx + 1;
+                    const offset = -(idx * 34.11);
+                    return `<circle cx="50" cy="50" r="38" fill="none" stroke-width="5.5" stroke-dasharray="21.11 217.65" stroke-dashoffset="${offset}" stroke-linecap="round" transform="rotate(-90 50 50)" class="bonus-ring-segment ${dayNum <= streakCoins ? 'active' : 'inactive'}" />`;
+                }).join('');
+                section.innerHTML = `
                 <div class="daily-bonus-list-item ${isClaimed ? 'claimed' : 'active'}" id="daily-bonus-card-${section.id}">
                     <div class="reco-image-container daily-bonus-gift-circle">
                         <svg class="daily-bonus-inline-ring" viewBox="0 0 100 100" aria-hidden="true">${inlineRingSegments}</svg>
@@ -3194,10 +3793,10 @@ function renderDailyBonusProgress() {
                     ${!isClaimed ? `<div class="daily-bonus-coin-reward">${COIN_SVG}<span>+${streakCoins} ${coinWord}</span></div>` : ''}
                 </div>
             `;
-        } else {
-            // — DASHBOARD mobile : layout horizontal existant
-            const subtitleText = isClaimed ? '' : `+${streakCoins} ${coinWord}`;
-            section.innerHTML = `
+            } else {
+                // — DASHBOARD mobile : layout horizontal existant
+                const subtitleText = isClaimed ? '' : `+${streakCoins} ${coinWord}`;
+                section.innerHTML = `
                 <div class="${mobileContainerClass}" id="daily-bonus-card-${section.id}">
                     <div class="reco-image-container">
                         ${iconHtml}
@@ -3210,28 +3809,28 @@ function renderDailyBonusProgress() {
                     <div class="bonus-badge">${COIN_SVG} +${streakCoins}</div>` : ''}
                 </div>
             `;
-        }
+            }
 
-        section.style.padding = '0';
+            section.style.padding = '0';
 
-        const card = document.getElementById(`daily-bonus-card-${section.id}`);
-        if (card && bonusAvailable) {
-            card.onclick = (e) => {
-                e.preventDefault();
-                if (card.classList.contains('is-animating')) return;
-                card.classList.add('is-animating');
+            const card = document.getElementById(`daily-bonus-card-${section.id}`);
+            if (card && bonusAvailable) {
+                card.onclick = (e) => {
+                    e.preventDefault();
+                    if (card.classList.contains('is-animating')) return;
+                    card.classList.add('is-animating');
 
-                const circleWrapper = card.querySelector('.daily-bonus-circle-wrapper') || card;
-                if (!card.classList.contains('daily-bonus-line') && !card.classList.contains('daily-bonus-list-item')) {
-                    circleWrapper.classList.add('animate-claim');
-                }
+                    const circleWrapper = card.querySelector('.daily-bonus-circle-wrapper') || card;
+                    if (!card.classList.contains('daily-bonus-line') && !card.classList.contains('daily-bonus-list-item')) {
+                        circleWrapper.classList.add('animate-claim');
+                    }
 
-                setTimeout(() => {
-                    claimDailyBonus();
-                }, card.classList.contains('daily-bonus-line') ? 600 : 400);
-            };
-        }
-    });
+                    setTimeout(() => {
+                        claimDailyBonus();
+                    }, card.classList.contains('daily-bonus-line') ? 600 : 400);
+                };
+            }
+        });
     }
 
     // Sync topbar bonus pill (PC)
@@ -3251,7 +3850,7 @@ function renderDailyBonusProgress() {
 
     const topbarRing = document.getElementById('topbar-bonus-ring-svg');
     if (topbarRing) {
-        topbarRing.innerHTML = Array.from({length: 7}, (_, idx) => {
+        topbarRing.innerHTML = Array.from({ length: 7 }, (_, idx) => {
             const dayNum = idx + 1;
             const isActive = dayNum <= streakCoins;
             const offset = -(idx * 34.11);
@@ -3421,21 +4020,13 @@ async function initializeApp() {
     if (dom.bellIconPc) dom.bellIconPc.innerHTML = window.useIcon('bell', 22);
     if (dom.bellIconMobile) dom.bellIconMobile.innerHTML = window.useIcon('bell', 20);
 
-    // Injection initiale des icÃ´nes
+    // Injection initiale des icônes
     [dom.playPauseBtn, dom.miniPlayPauseBtn, dom.mobilePlayPauseBtn].forEach(btn => {
         if (!btn) return;
-        const isMini = btn === dom.miniPlayPauseBtn;
-        if (isMini) {
-            btn.innerHTML = `
-                <span class="icon-play"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
-                <span class="icon-pause"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></span>
-            `;
-        } else {
-            btn.innerHTML = `
-                <span class="icon-play">${window.APP_ICONS.play}</span>
-                <span class="icon-pause">${window.APP_ICONS.pause}</span>
-            `;
-        }
+        btn.innerHTML = `
+            <span class="icon-play">${window.APP_ICONS.play}</span>
+            <span class="icon-pause">${window.APP_ICONS.pause}</span>
+        `;
         btn.classList.add('play-pause-icon');
     });
     if (dom.prevBtn) dom.prevBtn.innerHTML = window.APP_ICONS.prev;
@@ -3468,6 +4059,7 @@ async function initializeApp() {
 
     resetMiniPlayerUI();
     setupTagFilters();
+    if (typeof setupSearchPage === 'function') setupSearchPage();
     TitleScroller.init();
     renderUpdateLog();
 
@@ -3757,7 +4349,7 @@ function switchProfile(targetProfile) {
 
     // Navigation intelligente
     let sectionToLoad = 'home-dashboard-section';
-    const commonSections = ['library-section', 'shop-section'];
+    const commonSections = ['library-section', 'shop-section', 'search-section', 'search-results-section'];
 
     if (commonSections.includes(currentSectionId)) {
         sectionToLoad = currentSectionId;
@@ -4060,7 +4652,7 @@ function setupNavigationListeners() {
             const tag = filterTagAction.dataset.tag.toLowerCase();
 
             // On vide la recherche textuelle
-            UI.searchInput.value = '';
+            if (UI.searchInput) UI.searchInput.value = '';
 
             // On décoche tout
             document.querySelectorAll('#tags-filter-list input').forEach(cb => cb.checked = false);
@@ -4119,7 +4711,7 @@ function setupNavigationListeners() {
             const itemType = yearLink.dataset.itemType;
             if (year) {
                 playAudio(sounds.select);
-                UI.searchInput.value = '';
+                if (UI.searchInput) UI.searchInput.value = '';
                 document.querySelectorAll('#tags-filter-list input').forEach(cb => cb.checked = false);
 
                 // Si on vient d'une vidéo, on filtre par année ET par type vidéo
@@ -4172,8 +4764,8 @@ function setupNavigationListeners() {
             return;
         }
 
-        // Liens de cartes / sidebar / carousel pc
-        const link = e.target.closest('a.card-link-wrapper, .sidebar-nav-link, .dashboard-card-button, .deck-key, .pc-premium-slide-clickable');
+        // Liens de cartes / sidebar / carousel pc / accueil
+        const link = e.target.closest('a.card-link-wrapper, .sidebar-nav-link, .dashboard-card-button, .deck-key, .pc-premium-slide-clickable, .dashboard-guide-chip[data-link], .dashboard-see-all[data-link]');
         if (!link) return;
         e.preventDefault();
         const { youtubeId, link: dataLink, albumId, itemId: linkItemId } = link.dataset || {};
@@ -4319,7 +4911,7 @@ function setupNavigationListeners() {
             if (!previousProfile || previousProfile === activeProfile) return;
             const currentSectionId = document.querySelector('.page-section:not(.hidden)')?.id || 'home-dashboard-section';
             let sectionToLoad = 'home-dashboard-section';
-            const commonSections = ['library-section'];
+            const commonSections = ['library-section', 'shop-section', 'search-section', 'search-results-section'];
             if (commonSections.includes(currentSectionId)) {
                 sectionToLoad = currentSectionId;
             } else if (currentSectionId !== 'home-dashboard-section') {
@@ -4420,18 +5012,20 @@ function setupSearchListeners() {
     const searchInput = UI.searchInput;
     const searchClearBtn = document.getElementById('search-clear-btn');
 
-    searchInput.addEventListener('input', () => {
-        searchClearBtn.classList.toggle('hidden', searchInput.value === '');
-        updateVisibleCards();
-    });
+    if (searchInput && searchClearBtn) {
+        searchInput.addEventListener('input', () => {
+            searchClearBtn.classList.toggle('hidden', searchInput.value === '');
+            updateVisibleCards();
+        });
 
-    searchClearBtn.addEventListener('click', () => {
-        playAudio(sounds.back);
-        searchInput.value = '';
-        searchClearBtn.classList.add('hidden');
-        updateVisibleCards();
-        searchInput.focus();
-    });
+        searchClearBtn.addEventListener('click', () => {
+            playAudio(sounds.back);
+            searchInput.value = '';
+            searchClearBtn.classList.add('hidden');
+            updateVisibleCards();
+            searchInput.focus();
+        });
+    }
 
     // Sons de frappe
     document.querySelectorAll('#search-input, #mobile-search-input, #cheat-code-input').forEach(input => {
@@ -4445,6 +5039,11 @@ function setupSearchListeners() {
     document.getElementById('tags-filter-list').addEventListener('change', (e) => {
         if (e.target.tagName === 'INPUT') {
             playAudio(e.target.checked ? sounds.tags : sounds.typingBackwards);
+        }
+        const searchSec = document.getElementById('search-section');
+        if (searchSec && !searchSec.classList.contains('hidden')) {
+            applySearchPageFilters();
+            return;
         }
         updateVisibleCards();
     });
@@ -5079,6 +5678,8 @@ function setupOverlayListeners() {
     document.getElementById('tags-filter-btn')?.addEventListener('click', (e) => { e.preventDefault(); openOverlay(document.getElementById('tags-filter-overlay'), sounds.select, true); });
     document.getElementById('notifications-btn')?.addEventListener('click', (e) => { e.preventDefault(); openOverlay(document.getElementById('notifications-overlay'), sounds.select, true); });
     document.getElementById('mobile-notifications-btn')?.addEventListener('click', (e) => { e.preventDefault(); openOverlay(document.getElementById('notifications-overlay'), sounds.select, true); });
+    document.getElementById('top-bar-help-btn')?.addEventListener('click', (e) => { e.preventDefault(); openOverlay(document.getElementById('guide-selection-overlay'), sounds.select, true); });
+    document.getElementById('mobile-help-btn')?.addEventListener('click', (e) => { e.preventDefault(); openOverlay(document.getElementById('guide-selection-overlay'), sounds.select, true); });
 
     document.getElementById('mark-as-read-btn')?.addEventListener('click', () => {
         playAudio(sounds.select);
@@ -5138,7 +5739,7 @@ function setupOverlayListeners() {
     }
 
     // Fermeture des overlays au clic extÃ©rieur ou sur la croix
-    const allOverlays = document.querySelectorAll('#settings-overlay, #wifi-overlay, #tags-filter-overlay, #playlist-overlay, #guide-selection-overlay, #player-options-overlay, #tutorial-overlay, #notifications-overlay, #reco-playlist-options-overlay, #queue-overlay, #mobile-queue-panel-backdrop, #purchase-confirm-overlay, #daily-bonus-overlay');
+    const allOverlays = document.querySelectorAll('#settings-overlay, #wifi-overlay, #tags-filter-overlay, #search-filters-overlay, #playlist-overlay, #guide-selection-overlay, #player-options-overlay, #tutorial-overlay, #notifications-overlay, #reco-playlist-options-overlay, #queue-overlay, #mobile-queue-panel-backdrop, #purchase-confirm-overlay, #daily-bonus-overlay');
     allOverlays.forEach(overlay => {
         overlay.addEventListener('click', (e) => {
             if (document.body.classList.contains('guide-active')) { e.stopPropagation(); return; }
@@ -5323,11 +5924,12 @@ function updateMobileHeader(sectionId) {
     const staticSectionTitles = {
         'home-dashboard-section': getTranslation('home'),
         'finder-section': getTranslation('smartFinderTab'),
-        'contents-albums-section': getTranslation('collections'),
+        'contents-albums-section': getTranslation('contents'),
         'contents-section': getTranslation('contents'),
         'video-list-section': getTranslation('contents'),
         'shop-section': getTranslation('shop'),
         'library-section': getTranslation('library'),
+        'search-section': getTranslation('search'),
         'about-section': getTranslation('about'),
         'upcoming-release-section': getTranslation('mobileUpcoming'),
         'news-details-section': getTranslation('news'),
@@ -5369,6 +5971,9 @@ function updateAllQueueViews() {
 
 function renderContentsAlbumFilter(profileContent, tracks) {
     const select = document.getElementById('contents-album-select');
+    const dropdown = document.getElementById('contents-album-dropdown');
+    const pickerBtn = document.getElementById('contents-album-picker-btn');
+    const menu = document.getElementById('contents-album-menu');
     if (!select) return;
     select.setAttribute('aria-label', getTranslation('filterByAlbum'));
 
@@ -5379,11 +5984,40 @@ function renderContentsAlbumFilter(profileContent, tracks) {
     }
 
     select.replaceChildren();
+    if (menu) menu.replaceChildren();
+
+    const closeDropdown = () => {
+        menu?.classList.add('hidden');
+        pickerBtn?.setAttribute('aria-expanded', 'false');
+        dropdown?.classList.remove('is-open');
+    };
+
     albums.forEach(([id, album]) => {
+        const label = album.langKey ? getTranslation(album.langKey) : album.title;
         const option = document.createElement('option');
         option.value = id;
-        option.textContent = album.langKey ? getTranslation(album.langKey) : album.title;
+        option.textContent = label;
         select.appendChild(option);
+
+        if (menu) {
+            const optBtn = document.createElement('button');
+            optBtn.type = 'button';
+            optBtn.className = `contents-album-option${id === selectedContentsAlbumId ? ' is-selected' : ''}`;
+            optBtn.setAttribute('role', 'option');
+            optBtn.setAttribute('aria-selected', String(id === selectedContentsAlbumId));
+            optBtn.dataset.albumId = id;
+            optBtn.innerHTML = `<span>${label}</span>${id === selectedContentsAlbumId ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>' : ''}`;
+            optBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closeDropdown();
+                if (id === selectedContentsAlbumId) return;
+                selectedContentsAlbumId = id;
+                select.value = id;
+                playAudio(sounds.select);
+                handleMenuNavigation('contents-section', true, { type: 'contents-album', data: selectedContentsAlbumId });
+            });
+            menu.appendChild(optBtn);
+        }
     });
 
     select.value = selectedContentsAlbumId;
@@ -5393,6 +6027,23 @@ function renderContentsAlbumFilter(profileContent, tracks) {
         handleMenuNavigation('contents-section', true, { type: 'contents-album', data: selectedContentsAlbumId });
     };
 
+    if (pickerBtn && menu && !pickerBtn.dataset.dropdownReady) {
+        pickerBtn.dataset.dropdownReady = 'true';
+        pickerBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const isHidden = menu.classList.toggle('hidden');
+            pickerBtn.setAttribute('aria-expanded', String(!isHidden));
+            dropdown?.classList.toggle('is-open', !isHidden);
+            playAudio(sounds.select);
+        });
+        document.addEventListener('click', (e) => {
+            if (dropdown && !dropdown.contains(e.target)) closeDropdown();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeDropdown();
+        });
+    }
 }
 
 window.renderContentsAlbumSelectionPage = () => {
@@ -5561,6 +6212,9 @@ function handleMenuNavigation(dataLink, updateHistory = true, context = null) {
         if (effectiveContext && effectiveContext.type === 'video-list' && effectiveContext.data) {
             renderVideoList(effectiveContext.data, effectiveContext.tab || 'clips');
         }
+    } else if (dataLink === 'search-section') {
+        currentViewContext = { type: 'search-page', data: null };
+        if (typeof renderSearchPage === 'function') renderSearchPage();
     } else if (dataLink === 'search-results-section') {
         // CORRECTION: RafraÃ®chir les rÃ©sultats de recherche
         updateVisibleCards(effectiveContext?.data);

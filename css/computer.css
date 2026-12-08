@@ -1499,12 +1499,9 @@ body.dark-theme .guide-label {
     color: inherit;
 }
 
-/* On ne cache PAS les titres contextuels comme les noms d'albums, les rÃ©sultats de recherche, etc. */
+/* On ne cache PAS les titres contextuels comme les noms d'albums, les résultats de recherche, etc. */
 #contents-section>.page-content>.section-title,
-#contents-section .section-title,
-
-#shop-section>.page-content .shop-title,
-#library-section .section-title {
+#contents-section .section-title {
     display: none;
 }
 
@@ -2840,6 +2837,7 @@ body.dark-theme .about-switch-btn {
 #settings-overlay .settings-card,
 #notifications-overlay .settings-card,
 #tags-filter-overlay .settings-card,
+#search-filters-overlay .settings-card,
 #playlist-overlay .settings-card,
 #guide-selection-overlay .settings-card,
 #player-options-overlay .settings-card,
@@ -6700,13 +6698,13 @@ body .details-metadata-row .tag-item:hover {
     padding: 48px 0 110px 0 !important;
 }
 
-.sidebar.sidebar-console > #mmg-branding {
+.sidebar.sidebar-console>#mmg-branding {
     position: relative;
     z-index: 1;
     flex: 0 0 auto;
 }
 
-.sidebar.sidebar-console > .sidebar-content-wrapper {
+.sidebar.sidebar-console>.sidebar-content-wrapper {
     position: absolute !important;
     top: 50% !important;
     left: 0;
@@ -6790,6 +6788,7 @@ body .details-metadata-row .tag-item:hover {
 .player-mini-actions #player-add-to-playlist-btn:hover {
     color: var(--text-color) !important;
 }
+
 #home-dashboard-section .daily-bonus-line {
     width: 100%;
     padding: 9px 12px;
@@ -6798,16 +6797,28 @@ body .details-metadata-row .tag-item:hover {
     cursor: pointer;
     transition: background-color .2s ease;
 }
+
 #home-dashboard-section .daily-bonus-line-copy {
     display: flex;
     align-items: center;
     gap: 8px;
     font-size: .8rem;
 }
-#home-dashboard-section .daily-bonus-line-icon { display: flex; color: var(--active-color); }
-#home-dashboard-section .daily-bonus-line-icon svg { width: 16px; height: 16px; }
+
+#home-dashboard-section .daily-bonus-line-icon {
+    display: flex;
+    color: var(--active-color);
+}
+
+#home-dashboard-section .daily-bonus-line-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
 #home-dashboard-section .daily-bonus-line-title,
-#home-dashboard-section .daily-bonus-line-reward { font-weight: 700; }
+#home-dashboard-section .daily-bonus-line-reward {
+    font-weight: 700;
+}
 
 /* Unified music and associated media rows (desktop list mode). */
 .contents-album-picker {
@@ -7109,26 +7120,37 @@ body .details-metadata-row .tag-item:hover {
 #titles-cards.list-view .actions-col {
     display: flex !important;
 }
-#home-dashboard-section .daily-bonus-line-reward { margin-left: auto; }
+
+#home-dashboard-section .daily-bonus-line-reward {
+    margin-left: auto;
+}
+
 #home-dashboard-section .daily-bonus-line-track {
     display: block;
     height: 3px;
     margin-top: 8px;
-    background: var(--t-border-subtle, rgba(128,128,128,.2));
+    background: var(--t-border-subtle, rgba(128, 128, 128, .2));
     border-radius: 3px;
     overflow: hidden;
 }
+
 #home-dashboard-section .daily-bonus-line-fill {
     display: block;
     width: 100%;
     height: 100%;
     background: var(--active-color, #3b82f6);
     transform-origin: left;
-    transition: transform .55s cubic-bezier(.2,.8,.2,1);
+    transition: transform .55s cubic-bezier(.2, .8, .2, 1);
 }
+
 #home-dashboard-section .daily-bonus-line.is-animating .daily-bonus-line-fill,
-#home-dashboard-section .daily-bonus-line.claimed .daily-bonus-line-fill { transform: scaleX(.16); }
-#home-dashboard-section .daily-bonus-line.claimed .daily-bonus-line-reward { opacity: .75; }
+#home-dashboard-section .daily-bonus-line.claimed .daily-bonus-line-fill {
+    transform: scaleX(.16);
+}
+
+#home-dashboard-section .daily-bonus-line.claimed .daily-bonus-line-reward {
+    opacity: .75;
+}
 
 /* The dashboard bonus is a horizontal gift-and-copy row on PC and mobile. */
 #home-dashboard-section .daily-bonus-section .daily-bonus-list-item {
@@ -7145,6 +7167,7 @@ body .details-metadata-row .tag-item:hover {
     box-shadow: none !important;
     color: var(--text-color) !important;
 }
+
 #home-dashboard-section .daily-bonus-section .daily-bonus-gift-circle {
     position: relative !important;
     width: 48px !important;
@@ -7161,6 +7184,7 @@ body .details-metadata-row .tag-item:hover {
     box-shadow: none !important;
     filter: none !important;
 }
+
 #home-dashboard-section .daily-bonus-inline-ring {
     position: absolute !important;
     inset: 0 !important;
@@ -7168,6 +7192,7 @@ body .details-metadata-row .tag-item:hover {
     height: 100% !important;
     overflow: visible;
 }
+
 #home-dashboard-section .daily-bonus-gift-icon {
     position: absolute;
     inset: 0;
@@ -7176,20 +7201,31 @@ body .details-metadata-row .tag-item:hover {
     justify-content: center;
     color: var(--active-color);
 }
-#home-dashboard-section .daily-bonus-gift-icon svg { width: 20px; height: 20px; }
+
+#home-dashboard-section .daily-bonus-gift-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
 #home-dashboard-section .daily-bonus-inline-ring,
 #home-dashboard-section .daily-bonus-gift-icon,
-#home-dashboard-section .daily-bonus-gift-icon svg { box-shadow: none !important; filter: none !important; }
+#home-dashboard-section .daily-bonus-gift-icon svg {
+    box-shadow: none !important;
+    filter: none !important;
+}
+
 #home-dashboard-section .daily-bonus-section .daily-bonus-list-item .reco-info {
     min-width: 0;
     padding-right: 0;
     gap: 3px;
 }
+
 #home-dashboard-section .daily-bonus-section .daily-bonus-list-item .reco-title,
 #home-dashboard-section .daily-bonus-section .daily-bonus-list-item .reco-subtitle {
     color: var(--text-color) !important;
     margin: 0 !important;
 }
+
 #home-dashboard-section .daily-bonus-coin-reward {
     margin-left: auto;
     display: inline-flex;
@@ -7200,9 +7236,20 @@ body .details-metadata-row .tag-item:hover {
     font-weight: 800;
     white-space: nowrap;
 }
-#home-dashboard-section .daily-bonus-coin-reward svg { width: 16px; height: 16px; }
-#home-dashboard-section .bonus-ring-segment.inactive { stroke: #e2e8f0 !important; }
-body.dark-theme #home-dashboard-section .bonus-ring-segment.inactive { stroke: rgba(255,255,255,.12) !important; }
+
+#home-dashboard-section .daily-bonus-coin-reward svg {
+    width: 16px;
+    height: 16px;
+}
+
+#home-dashboard-section .bonus-ring-segment.inactive {
+    stroke: #e2e8f0 !important;
+}
+
+body.dark-theme #home-dashboard-section .bonus-ring-segment.inactive {
+    stroke: rgba(255, 255, 255, .12) !important;
+}
+
 #home-dashboard-section .daily-bonus-section .daily-bonus-list-item:hover,
 #home-dashboard-section .daily-bonus-section .daily-bonus-list-item:active {
     background: transparent !important;
@@ -7321,7 +7368,7 @@ body.dark-theme #home-dashboard-section .bonus-ring-segment.inactive { stroke: r
         color: var(--text-color) !important;
     }
 
-    #media-details-section .details-streaming-row > .details-share-btn {
+    #media-details-section .details-streaming-row>.details-share-btn {
         border-color: var(--active-color) !important;
         background: transparent !important;
         color: var(--active-color) !important;
@@ -7343,7 +7390,7 @@ body.dark-theme #home-dashboard-section .bonus-ring-segment.inactive { stroke: r
         margin: 0 0 20px !important;
     }
 
-    #media-details-section .details-metadata-row > .metadata-item {
+    #media-details-section .details-metadata-row>.metadata-item {
         display: flex !important;
         flex-direction: row !important;
         align-items: center !important;
@@ -7415,12 +7462,12 @@ body.dark-theme #home-dashboard-section .bonus-ring-segment.inactive { stroke: r
         border-bottom: 1px solid var(--t-border-subtle, rgba(148, 163, 184, .2));
     }
 
-    #media-details-section .details-streaming-row > .metadata-label {
+    #media-details-section .details-streaming-row>.metadata-label {
         flex: 0 0 auto !important;
         margin: 0 !important;
     }
 
-    #media-details-section .details-streaming-row > a.streaming-link {
+    #media-details-section .details-streaming-row>a.streaming-link {
         width: 42px !important;
         height: 42px !important;
         border-radius: 12px !important;
@@ -7430,11 +7477,11 @@ body.dark-theme #home-dashboard-section .bonus-ring-segment.inactive { stroke: r
         margin: 0 !important;
     }
 
-    #media-details-section .details-streaming-row > a.streaming-link svg {
+    #media-details-section .details-streaming-row>a.streaming-link svg {
         color: var(--platform-color) !important;
     }
 
-    body.dark-theme #media-details-section .details-streaming-row > a.streaming-link[data-platform="tidal"] {
+    body.dark-theme #media-details-section .details-streaming-row>a.streaming-link[data-platform="tidal"] {
         --platform-color: #fff;
     }
 
@@ -7450,8 +7497,8 @@ body.dark-theme #home-dashboard-section .bonus-ring-segment.inactive { stroke: r
         gap: 12px !important;
     }
 
-    #media-details-section .details-inspirations-section > .metadata-label,
-    #media-details-section .details-tags-section > .metadata-label {
+    #media-details-section .details-inspirations-section>.metadata-label,
+    #media-details-section .details-tags-section>.metadata-label {
         display: block !important;
         margin: 0 !important;
     }
@@ -7501,7 +7548,7 @@ body.dark-theme #home-dashboard-section .bonus-ring-segment.inactive { stroke: r
         opacity: 1;
     }
 
-    #media-details-section .details-streaming-row > .details-share-btn:hover {
+    #media-details-section .details-streaming-row>.details-share-btn:hover {
         border-color: var(--text-color) !important;
         color: var(--text-color) !important;
     }
@@ -7519,7 +7566,7 @@ body.dark-theme #home-dashboard-section .bonus-ring-segment.inactive { stroke: r
         gap: 0 !important;
     }
 
-    #media-details-section .associated-videos-panel > .metadata-label {
+    #media-details-section .associated-videos-panel>.metadata-label {
         display: block !important;
         margin: 0 0 16px !important;
     }
@@ -7544,6 +7591,7 @@ body.dark-theme #home-dashboard-section .bonus-ring-segment.inactive { stroke: r
 }
 
 @media (min-width: 953px) {
+
     #home-dashboard-section .news-grid-premium .news-card-title,
     #home-dashboard-section .news-grid-premium .mockup-news-title {
         text-align: justify !important;

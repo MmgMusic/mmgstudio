@@ -89,7 +89,7 @@ function renderHomeCollections() {
     const available = new Set(Object.values(content.titles || {})
         .filter(track => !track.isUnlockable || unlockedDreamSeasonTracks.includes(track.id))
         .map(track => track.albumId).filter(Boolean));
-    const albums = Object.fromEntries(Object.entries(content.albums || {}).filter(([id]) => available.has(id)).slice(0, 4));
+    const albums = Object.fromEntries(Object.entries(content.albums || {}).filter(([id]) => available.has(id)));
     renderCards('home-collections-cards', albums, 'album', false);
 
     const albumButton = document.getElementById('home-filter-albums');
@@ -154,7 +154,7 @@ function renderHeroAccordion() {
         };
 
         const isMobile = window.innerWidth <= 952;
-        const maxDescLen = isMobile ? 48 : 120;
+        const maxDescLen = isMobile ? 110 : 120;
         const fullLatestDesc = getTrackDesc(latestItem);
         const latestDesc = truncateDesc(fullLatestDesc, maxDescLen);
 
@@ -260,7 +260,7 @@ function renderLibraryPage(activeTabId = 'liked') {
     const tabsContainer = document.getElementById('library-tabs-container');
     const titleElement = document.getElementById('library-section-title');
     const clearBtn = document.getElementById('library-clear-playlist-btn');
-    if (!tabsContainer || !titleElement || !clearBtn) return;
+    if (!tabsContainer || !titleElement) return;
 
     const tabs = [
         { id: 'liked', title: getTranslation('likedTitles') },
@@ -281,14 +281,12 @@ function renderLibraryPage(activeTabId = 'liked') {
             if (!item) return false;
             return !(item.isUnlockable && !unlockedDreamSeasonTracks.includes(item.id));
         });
-        titleElement.textContent = getTranslation('likedTitles');
     } else if (activeTabId === 'current') {
         itemsToShow = currentPlaylist.map(id => findItemById(id)).filter(item => item !== null);
-        titleElement.textContent = getTranslation('currentPlaylist');
     } else if (savedPlaylists[activeTabId]) {
         itemsToShow = savedPlaylists[activeTabId].map(id => findItemById(id)).filter(item => item !== null);
-        titleElement.textContent = getTranslation(activeTabId) || activeTabId;
     }
+    titleElement.textContent = getTranslation('library');
 
     if (clearBtn) clearBtn.style.display = (activeTabId === 'current') ? 'flex' : 'none';
 
@@ -311,8 +309,9 @@ function renderLibraryPage(activeTabId = 'liked') {
         let emptyMessageKey = 'noResults';
         if (activeTabId === 'liked') emptyMessageKey = 'noLikedTitles';
         else if (activeTabId === 'current') emptyMessageKey = 'playlistEmpty';
-        libraryContainer.innerHTML = `<p style="font-size: 1.2em; opacity: 0.7; text-align: center; padding: 40px 20px; width: 100%;">${getTranslation(emptyMessageKey)}</p>`;
+        libraryContainer.innerHTML = `<div class="library-empty-state"><div class="empty-char-host" aria-hidden="true"></div><p>${getTranslation(emptyMessageKey)}</p></div>`;
     }
+    if (typeof window.syncEmptyCharacters === 'function') window.syncEmptyCharacters();
 }
 
 function renderNewsList() {

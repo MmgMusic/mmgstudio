@@ -212,7 +212,7 @@ window.TRANSLATIONS_FR = {
 
     // Guide
     guide: "Guides & Tutos",
-    guideChoice: "Choisir un guide",
+    guideChoice: "Guides",
     guideMain: "1. Navigation & Interface",
     guideMainTitle: "Navigation",
     guideMusic: "2. Sections du Site",
@@ -258,9 +258,9 @@ window.TRANSLATIONS_FR = {
     dailyBonusCoin: "Pièce",
     dailyBonusCoins: "Pièces",
     dailyBonusOverlayAvailable: "Reviens chaque jour pour gagner des pièces.",
-    dailyBonusOverlayClaimed: "Tu as déjà récupéré ton bonus aujourd'hui. Reviens demain.",
+    dailyBonusOverlayClaimed: "À demain !",
     dailyBonusOverlayAction: "Récupérer",
-    dailyBonusOverlayDone: "Récupéré ✓",
+    dailyBonusOverlayDone: "Récupéré",
     dailyBonusStreakLabel: "Série en cours",
     userCoinBalance: "Solde de pièces",
     day: "Jour",
@@ -340,6 +340,30 @@ window.TRANSLATIONS_FR = {
     playlistFrutigerSubtitle: "Beats instrumentaux",
     claim: "Réclamer",
     bonusClaimed: "Bonus récupéré",
+
+    // Page Recherche (FR)
+    searchPageSubtitle: "Explorez tout l'univers Mmg Music & Mmg Beats par texte ou filtres avancés.",
+    searchFiltersToggle: "Filtres avancés",
+    searchResetFilters: "Réinitialiser",
+    searchFilterType: "Type de contenu",
+    searchFilterGenre: "Genre musical",
+    searchFilterYear: "Année",
+    searchFilterMood: "Mood",
+    searchFilterUsage: "Usage",
+    searchAll: "Tous",
+    searchAllFem: "Toutes",
+    searchTypeTracks: "Titres",
+    searchTypeAlbums: "Albums",
+    searchTypeVideos: "Clips / Vidéos",
+    searchUsageListen: "Écouter",
+    searchUsageVocalRap: "Pour chant / rap dessus",
+    searchResultsCount_one: "{count} contenu",
+    searchResultsCount_many: "{count} contenus",
+    shopEarnCoinsHint: "Écoute ou regarde le contenu des contenus pour gagner des pièces. N'oublie pas ton bonus quotidien pour un petit coup de pouce !",
+    searchFiltersTitle: "Filtres",
+    searchClearAll: "Tout effacer",
+    searchSeeResults_one: "Voir {count} contenu",
+    searchSeeResults_many: "Voir {count} contenus",
 
     // NOUVEAU: Descriptions des titres (FR) - Doit correspondre à data.json
     trackDescriptions: {

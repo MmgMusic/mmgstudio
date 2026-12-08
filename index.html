@@ -64,12 +64,12 @@
 
     <link rel="stylesheet" href="css/spotimon-theme.css?v=3.9" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/computer.css?v=6.0" media="(min-width: 953px)">
-    <link rel="stylesheet" href="css/studio-redesign.css?v=24.29">
-    <link rel="stylesheet" href="css/studio-mockup-theme.css?v=1.9" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="css/studio-redesign.css?v=24.31">
+    <link rel="stylesheet" href="css/studio-mockup-theme.css?v=2.1" media="print" onload="this.media='all'">
 
 
     <!-- Initialisation des icônes SVG -->
-    <script src="js/icons.js?v=1.6" defer></script>
+    <script src="js/icons.js?v=1.7" defer></script>
 
     <!-- Lucide Icons (script tag removed to fix missing icons and save bandwidth) -->
     <script>
@@ -558,20 +558,6 @@
         <div class="main-area">
             <!-- BARRE DU HAUT (Design Transparent PC) -->
             <header class="top-bar-pc-clean top-bar">
-                <div class="top-bar-left">
-                    <!-- Barre de recherche -->
-                    <div class="search-bar">
-                        <span id="search-icon-pc"></span>
-                        <input type="text" id="search-input" placeholder="Titre, tag, album..."
-                            data-lang-key="searchPlaceholder">
-                        <button id="search-clear-btn" class="search-clear-btn hidden" title="Effacer"
-                            aria-label="Effacer"><i class="fas fa-times"></i></button>
-                        <button id="tags-filter-btn" class="top-bar-btn clickable-icon" title="Filtrer par tag"
-                            aria-label="Filtrer par tag" data-lang-title="filterByTag"><span></span><span
-                                id="tags-filter-count" class="filter-count-badge hidden"></span></button>
-                    </div>
-                </div>
-
                 <!-- NOUVEAU: Barre de recherche style FinalUI (Mobile) -->
                 <div class="header-search">
                     <div class="search-box">
@@ -604,11 +590,10 @@
 
                     <!-- NOUVEAU: Groupe d'icônes à droite -->
                     <div class="mobile-header-right-icons">
-                        <!-- NOUVEAU: Bouton de recherche -->
-                        <a href="#" id="mobile-search-btn" class="top-bar-btn" title="Rechercher"
-                            aria-label="Rechercher" data-lang-title="search"><span id="search-icon-mobile"></span>
-                            <!-- NOUVEAU: Point indicateur de filtre sur la loupe -->
-                            <span class="filter-dot-on-search hidden"></span></a>
+                        <button type="button" id="mobile-help-btn" class="top-bar-btn" title="Nouveau ici ?"
+                            aria-label="Nouveau ici ?" data-lang-title="newHere">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                        </button>
                         <a href="#" id="mobile-settings-btn" class="top-bar-btn" title="Paramètres"
                             aria-label="Paramètres" data-lang-title="settings">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
@@ -631,9 +616,9 @@
                 <div id="mobile-profile-switch" class="profile-switch sliding-tabs">
                     <button id="switch-music" class="profile-switch-btn active" data-project="mmg-music"><span>Mmg
                             Music</span></button>
+                    <span class="profile-switch-amp" aria-hidden="true">&amp;</span>
                     <button id="switch-beats" class="profile-switch-btn" data-project="mmg-beats"><span>Mmg
                             Beats</span></button>
-                    <button id="switch-finder" class="profile-switch-btn finder-tab" type="button" aria-controls="finder-section" data-lang-key="smartFinderTab">Finder</button>
                 </div>
                 <!-- Icônes pour ordinateur (cachées sur mobile) -->
                 <div class="top-bar-right">
@@ -654,6 +639,11 @@
                         aria-label="Notifications" data-lang-title="notifications">
                         <span></span>
                         <span class="notification-dot hidden"></span>
+                    </button>
+
+                    <button type="button" id="top-bar-help-btn" class="top-bar-btn clickable-icon" title="Nouveau ici ?"
+                        aria-label="Nouveau ici ?" data-lang-title="newHere">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
                     </button>
 
                     <button id="top-bar-settings-btn" class="top-bar-btn clickable-icon" title="Paramètres"
@@ -696,29 +686,6 @@
                                         <!-- Injecte par JS -->
                                     </div>
                                 </div>
-
-                                <div class="dashboard-guide-strip" aria-label="Guides de démarrage">
-                                    <div class="dashboard-guide-prompt"><strong data-lang-key="newHere">Nouveau ici ?</strong><span data-lang-key="guideIntro">Deux minutes pour te repérer.</span></div>
-                                    <button type="button" class="dashboard-guide-chip" data-guide="navigation"><span class="dashboard-guide-chip-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span data-lang-key="navigation">Navigation</span></button>
-                                    <button type="button" class="dashboard-guide-chip" data-link="contents-albums-section" onclick="openContentsPage()"><span class="dashboard-guide-chip-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5M3 17l9 5 9-5"/></svg></span><span data-lang-key="collections">Collections</span></button>
-                                </div>
-
-                                <!-- Finderboard aperçu, d'après la maquette Finderboard -->
-                                <section class="dashboard-standalone-section dashboard-finderboard-section" id="home-finderboard-section">
-                                    <div class="dashboard-section-header">
-                                        <h2 class="section-title" data-lang-key="finderBoardTitle">Track Finder</h2>
-                                        <button type="button" class="dashboard-see-all finderboard-open-link" data-finder-open><span class="see-all-label" data-lang-key="smartFinderTab">Finder</span><span class="see-all-arrow" aria-hidden="true">→</span></button>
-                                    </div>
-                                    <p class="finderboard-subtitle" data-lang-key="finderBoardSubtitle">Explore les univers, moods, tempos et usages pour trouver ton prochain morceau.</p>
-                                    <button type="button" class="home-finderboard" data-finder-open aria-label="Ouvrir le Finder">
-                                        <span class="home-finderboard-grid" aria-hidden="true">
-                                            <span class="home-finderboard-tile" data-finderboard-key="universe" data-count="13"><span class="home-finderboard-label" data-lang-key="finderUniverseLabel">Univers</span><span class="home-finderboard-window"><span class="home-finderboard-reel"></span></span></span>
-                                            <span class="home-finderboard-tile" data-finderboard-key="mood" data-count="11"><span class="home-finderboard-label" data-lang-key="finderMoodLabel">Mood</span><span class="home-finderboard-window"><span class="home-finderboard-reel"></span></span></span>
-                                            <span class="home-finderboard-tile" data-finderboard-key="bpm" data-count="11"><span class="home-finderboard-label" data-lang-key="finderBpmLabel">Tempo</span><span class="home-finderboard-window"><span class="home-finderboard-reel"></span></span></span>
-                                            <span class="home-finderboard-tile" data-finderboard-key="use" data-count="9"><span class="home-finderboard-label" data-lang-key="finderUseLabel">Usage</span><span class="home-finderboard-window"><span class="home-finderboard-reel"></span></span></span>
-                                        </span>
-                                    </button>
-                                </section>
 
                                 <!-- BONUS QUOTIDIEN -->
                                 <div class="dashboard-standalone-section daily-bonus-section">
@@ -942,6 +909,44 @@
                         </div>
                     </section>
 
+                    <section id="search-section" class="page-section hidden">
+                        <div class="page-content search-page-content">
+                            <header class="search-page-header">
+                                <h1 class="section-title" data-lang-key="search">Rechercher</h1>
+                            </header>
+
+                            <div class="search-page-controls">
+                                <div class="search-page-bar">
+                                    <span class="search-page-bar-icon" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="12.5" r="7.5"/><path d="m20.5 22-4.7-4.7"/><path d="M18.5 2v6"/><path d="M15.5 5h6"/><path d="m16.7 3.2 3.6 3.6"/><path d="m20.3 3.2-3.6 3.6"/></svg>
+                                    </span>
+                                    <input type="search" id="search-page-input" placeholder="Titre, tag, album..." data-lang-key="searchPlaceholder" autocomplete="off">
+                                    <button type="button" id="search-page-clear" class="search-page-clear hidden" aria-label="Clear search">×</button>
+                                    <button type="button" id="search-filters-reset" class="search-reset-btn hidden" data-lang-key="searchResetFilters">Réinitialiser</button>
+                                    <button type="button" id="search-filters-toggle" class="search-filters-toggle" aria-haspopup="dialog" aria-controls="search-filters-overlay">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+                                        <span data-lang-key="searchFiltersToggle">Filtres avancés</span>
+                                        <span id="search-filters-badge" class="search-filters-badge hidden">0</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="search-page-empty-prompt" class="search-page-empty-prompt">
+                                <div class="empty-char-host" aria-hidden="true"></div>
+                                <p data-lang-key="searchPageSubtitle">Explorez tout l'univers Mmg Music &amp; Mmg Beats par texte ou filtres avancés.</p>
+                            </div>
+
+                            <div id="search-page-status-row" class="search-page-status-row hidden">
+                                <span id="search-page-count" class="search-page-count" aria-live="polite"></span>
+                                <button type="button" class="view-switch-btn contents-layout-toggle" id="search-view-switcher" data-view="toggle" aria-label="Changer l'affichage">
+                                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><rect width="18.5" height="4.17" x="2.75" y="2.75" rx="1.5"/><rect width="18.5" height="4.16" x="2.75" y="9.92" rx="1.5"/><rect width="18.5" height="4.17" x="2.75" y="17.08" rx="1.5"/></g></svg>
+                                </button>
+                            </div>
+                            <div class="list-view-header hidden" data-header-for="search-page-results"></div>
+                            <section class="content-sections-card titles-grid hidden" id="search-page-results"></section>
+                        </div>
+                    </section>
+
                     <section id="search-results-section" class="page-section hidden">
                         <div class="page-content">
                             <h2 id="search-results-title" class="section-title" data-lang-key="searchResults">Résultats
@@ -986,7 +991,7 @@
                     <section id="contents-albums-section" class="page-section hidden">
                         <div class="page-content">
                             <div class="dashboard-section-header contents-collections-header">
-                                <h2 class="section-title" data-lang-key="collections">Collections</h2>
+                                <h1 class="section-title" data-lang-key="collections">Collections</h1>
                                 <div class="dashboard-collections-filter contents-collections-filter" role="group" aria-label="Filtrer les collections">
                                     <button type="button" id="contents-filter-albums" aria-pressed="true" data-lang-key="albums">Albums</button>
                                     <button type="button" id="contents-filter-playlists" aria-pressed="false" data-lang-key="playlists">Playlists</button>
@@ -1001,11 +1006,14 @@
                         <div class="page-content">
                             <div id="contents-album-detail">
                                 <div class="contents-album-heading">
-                                    <label class="contents-album-picker">
-                                        <span id="contents-album-title" class="contents-album-title"></span>
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                                        <select id="contents-album-select" aria-label="Filter contents by album"></select>
-                                    </label>
+                                    <div class="contents-album-dropdown" id="contents-album-dropdown">
+                                        <button type="button" class="contents-album-picker" id="contents-album-picker-btn" aria-haspopup="listbox" aria-expanded="false">
+                                            <span id="contents-album-title" class="contents-album-title"></span>
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                        </button>
+                                        <select id="contents-album-select" aria-label="Filter contents by album" tabindex="-1" aria-hidden="true"></select>
+                                        <div id="contents-album-menu" class="contents-album-menu hidden" role="listbox"></div>
+                                    </div>
                                     <button type="button" class="view-switch-btn contents-layout-toggle" id="contents-view-switcher" data-view="toggle" aria-label="Changer l'affichage">
                                         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><rect width="18.5" height="4.17" x="2.75" y="2.75" rx="1.5"/><rect width="18.5" height="4.16" x="2.75" y="9.92" rx="1.5"/><rect width="18.5" height="4.17" x="2.75" y="17.08" rx="1.5"/></g></svg>
                                     </button>
@@ -1036,18 +1044,13 @@
                     <!-- NOUVEAU: Section Bibliothèque (fusion de Playlist et Likes) -->
                     <section id="library-section" class="page-section hidden">
                         <div class="page-content">
+                            <div class="section-header-with-view-switcher" id="library-header">
+                                <h1 id="library-section-title" class="section-title" data-lang-key="library">Bibliothèque</h1>
+                            </div>
                             <div class="library-tabs-row">
                                 <div class="playlist-tabs sliding-tabs" id="library-tabs-container">
                                     <!-- Les onglets seront injectés par JS -->
                                 </div>
-                                <button id="library-clear-playlist-btn" class="clear-playlist-button"
-                                    title="Vider la playlist" data-lang-title="clearPlaylist">
-                                    <i class="fas fa-trash"></i><span data-lang-key="clearPlaylist">Vider la
-                                        playlist</span>
-                                </button>
-                            </div>
-                            <div class="section-header-with-view-switcher" id="library-header">
-                                <h2 id="library-section-title" class="section-title">Bibliothèque</h2>
                             </div>
                             <div class="list-view-header hidden" data-header-for="library-container">
                             </div>
@@ -1059,9 +1062,18 @@
                     <section id="shop-section" class="page-section hidden">
 
                         <div class="page-content">
-                            <!-- LIGNE 1 : EN-TÊTE & COMPTEUR DE PIÈCES -->
+                            <!-- LIGNE 1 : EN-TÊTE -->
                             <header class="shop-header">
-                                <h1 class="shop-title" data-lang-key="shop">Boutique</h1>
+                                <h1 class="shop-title section-title" data-lang-key="shop">Boutique</h1>
+                            </header>
+
+                            <!-- NOUVEAU: Onglets de la boutique -->
+                            <div class="playlist-tabs" id="shop-tabs-container" style="margin-bottom: 16px;">
+                                <!-- Injecté par JS -->
+                            </div>
+
+                            <!-- COMPTEUR DE PIÈCES & TEXTE D'AIDE SOUS LES BOUTONS -->
+                            <div class="shop-coins-band">
                                 <div class="shop-coin-counter">
                                     <span data-lang-key="myCoins">Mes Pièces</span>
                                     <p><span id="coin-count">0</span> <svg width="1em" height="1em"
@@ -1076,11 +1088,7 @@
                                         </svg>
                                     </p>
                                 </div>
-                            </header>
-
-                            <!-- NOUVEAU: Onglets de la boutique -->
-                            <div class="playlist-tabs" id="shop-tabs-container" style="margin-bottom: 20px;">
-                                <!-- Injecté par JS -->
+                                <p class="shop-earn-hint" data-lang-key="shopEarnCoinsHint">Écoute ou regarde le contenu des contenus pour gagner des pièces. N'oublie pas ton bonus quotidien pour un petit coup de pouce !</p>
                             </div>
 
                             <!-- Conteneurs de contenu (Grilles unifiées) -->
@@ -1170,6 +1178,7 @@
                 </path>
             </svg><span data-lang-key="home">Accueil</span></a>
         <a href="#" class="mobile-nav-link" data-link="contents-albums-section" onclick="openContentsPage()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24" style="overflow:visible;flex-shrink:0;transition:color .2s ease" class="nav-collection-icon" aria-hidden="true"><style>.nc-c,.nc-o{transition:opacity .2s}.nc-o,svg.nca .nc-c{opacity:0}svg.nca .nc-o{opacity:1}</style><g class="nc-c"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zM12 22V12M7.5 4.27l9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/></g><g class="nc-o"><path d="M12 22v-9M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.66 1.66 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36zM20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.64 1.64 0 0 0 1.63 0z"/></g></svg><span data-lang-key="contents">Contenus</span></a>
+        <a href="#" class="mobile-nav-link" data-link="search-section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="12.5" r="7.5"/><path d="m20.5 22-4.7-4.7"/><path d="M18.5 2v6"/><path d="M15.5 5h6"/><path d="m16.7 3.2 3.6 3.6"/><path d="m20.3 3.2-3.6 3.6"/></svg><span data-lang-key="search">Rechercher</span></a>
         <a href="#" class="mobile-nav-link" data-link="shop-section"><svg xmlns="http://www.w3.org/2000/svg" width="92"
                 height="92" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round"
@@ -1345,27 +1354,6 @@
                 <p class="daily-bonus-overlay-copy" id="daily-bonus-overlay-copy"></p>
             </div>
 
-            <div class="setting-item">
-                <span class="setting-label-group">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon">
-                        <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
-                    </svg>
-                    <span data-lang-key="dailyBonusStreakLabel">Série en cours</span>
-                </span>
-                <span class="daily-bonus-streak-badge" id="daily-bonus-overlay-streak">Jour 1 / 7</span>
-            </div>
-
-            <div class="setting-item" style="border-bottom: none;">
-                <span class="setting-label-group">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon">
-                        <circle cx="12" cy="12" r="9"/>
-                        <path d="M12 6v12M15 9.5A2.5 2.5 0 0 0 12.5 7H10a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H9.5A2.5 2.5 0 0 1 7 12.5"/>
-                    </svg>
-                    <span data-lang-key="userCoinBalance">Solde de pièces</span>
-                </span>
-                <span class="daily-bonus-coins-badge" id="daily-bonus-overlay-coins">0</span>
-            </div>
-
             <button type="button" id="daily-bonus-overlay-claim-btn" class="mark-as-read-button daily-bonus-claim-button" data-lang-key="dailyBonusOverlayAction">Récupérer</button>
         </div>
     </div>
@@ -1378,6 +1366,42 @@
             <button class="close-btn"><i class="fas fa-times"></i></button>
             <h2 data-lang-key="filterByTag">Filtrer par Tags</h2>
             <div id="tags-filter-list" class="tags-list"></div>
+        </div>
+    </div>
+
+    <div id="search-filters-overlay" class="hidden">
+        <div class="settings-card search-filters-card">
+            <div class="mobile-player-handle"></div>
+            <button class="close-btn"><i class="fas fa-times"></i></button>
+            <div class="search-filters-header">
+                <h2 data-lang-key="searchFiltersTitle">Filtres</h2>
+                <button type="button" id="search-overlay-reset" class="search-clear-all hidden" data-lang-key="searchClearAll">Tout effacer</button>
+            </div>
+            <div id="search-advanced-filters" class="search-advanced-filters">
+                <div class="search-filter-group" data-filter-group="type">
+                    <span class="search-filter-label" data-lang-key="searchFilterType">Type de contenu</span>
+                    <div class="search-filter-chips" id="search-filter-type-chips"></div>
+                </div>
+                <div class="search-filter-group" data-filter-group="mood">
+                    <span class="search-filter-label" data-lang-key="searchFilterMood">Mood</span>
+                    <div class="search-filter-chips" id="search-filter-mood-chips"></div>
+                </div>
+                <div class="search-filter-group" data-filter-group="genre">
+                    <span class="search-filter-label" data-lang-key="searchFilterGenre">Genre musical</span>
+                    <div class="search-filter-chips" id="search-filter-genre-chips"></div>
+                </div>
+                <div class="search-filter-group" data-filter-group="usage">
+                    <span class="search-filter-label" data-lang-key="searchFilterUsage">Usage</span>
+                    <div class="search-filter-chips" id="search-filter-usage-chips"></div>
+                </div>
+                <div class="search-filter-group" data-filter-group="year">
+                    <span class="search-filter-label" data-lang-key="searchFilterYear">Année</span>
+                    <div class="search-filter-chips" id="search-filter-year-chips"></div>
+                </div>
+            </div>
+            <div class="search-filters-actions">
+                <button type="button" id="search-filters-done-btn" class="search-filters-done">Voir les résultats</button>
+            </div>
         </div>
     </div>
 
@@ -1503,12 +1527,34 @@
         <div class="settings-card">
             <div class="mobile-player-handle"></div>
             <button class="close-btn"><i class="fas fa-times"></i></button>
-            <h2 data-lang-key="guideChoice">Choisir un guide</h2>
+            <h2 data-lang-key="guideChoice">Guides</h2>
             <div id="guide-selection-menu">
-                <button class="guide-choice-btn" data-guide="navigation" data-lang-key="guideMain">1. Navigation &
-                    Interface</button>
-                <button class="guide-choice-btn" data-guide="pages" data-lang-key="guideMusic">2. Sections du
-                    Site</button>
+                <button type="button" class="guide-choice-btn setting-item" data-guide="navigation">
+                    <span class="setting-label-group">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                        </svg>
+                        <span data-lang-key="guideMain">1. Navigation &amp; Interface</span>
+                    </span>
+                    <span class="wifi-arrow-btn" aria-hidden="true">
+                        <i class="fas fa-arrow-right"></i>
+                    </span>
+                </button>
+                <button type="button" class="guide-choice-btn setting-item" data-guide="pages">
+                    <span class="setting-label-group">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon" aria-hidden="true">
+                            <rect width="7" height="7" x="3" y="3" rx="1" />
+                            <rect width="7" height="7" x="14" y="3" rx="1" />
+                            <rect width="7" height="7" x="14" y="14" rx="1" />
+                            <rect width="7" height="7" x="3" y="14" rx="1" />
+                        </svg>
+                        <span data-lang-key="guideMusic">2. Sections du Site</span>
+                    </span>
+                    <span class="wifi-arrow-btn" aria-hidden="true">
+                        <i class="fas fa-arrow-right"></i>
+                    </span>
+                </button>
             </div>
         </div>
     </div>
@@ -1752,24 +1798,12 @@
     </script>
 
     <script>
-        let contentsLogoResetTimer;
         window.openContentsPage = function () {
-            if (window.matchMedia('(max-width: 952px)').matches) {
-                // Mobile: trigger burst animation on the new animated SVG icon
-                const svg = document.querySelector('.mobile-nav-link[data-link="contents-albums-section"] .nav-collection-icon');
-                if (svg) {
-                    clearTimeout(svg._t);
-                    svg.classList.add('nca');
-                    svg._t = setTimeout(() => svg.classList.remove('nca'), 3000);
-                }
-                return;
-            }
-            // Desktop: original CSS-mask logo animation
-            const logo = document.querySelector('#sidebar-main-nav .contents-nav-logo');
-            if (!logo) return;
-            logo.classList.add('is-clicking');
-            clearTimeout(contentsLogoResetTimer);
-            contentsLogoResetTimer = setTimeout(() => logo.classList.remove('is-clicking'), 1700);
+            document.querySelectorAll('[data-link="contents-albums-section"] .nav-collection-icon').forEach((svg) => {
+                clearTimeout(svg._t);
+                svg.classList.add('nca');
+                svg._t = setTimeout(() => svg.classList.remove('nca'), 3000);
+            });
         };
 
         // MMG Sidebar Switcher : bascule entre MMG Music et MMG Beats
